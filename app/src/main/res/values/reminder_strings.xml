@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_channel_name">Deadline reminders</string>
+    <string name="reminder_channel_description">Alerts for Cue tasks and snoozed reminders</string>
+    <string name="reminder_notification_text">Task deadline reminder</string>
+    <string name="reminder_mark_done">Mark done</string>
+    <string name="reminder_snooze_ten">Snooze 10 min</string>
+    <string name="reminder_snooze_hour">Snooze 1 hour</string>
+    <string name="reminder_access_title">Reminders</string>
+    <string name="reminder_back">Back</string>
+    <string name="reminder_notifications_heading">Notifications</string>
+    <string name="reminder_notifications_on">Cue can show deadline notifications.</string>
+    <string name="reminder_notifications_off">Allow notifications to see Cue’s alerts.</string>
+    <string name="reminder_allow_notifications">Allow notifications</string>
+    <string name="reminder_notification_settings">Notification settings</string>
+    <string name="reminder_exact_heading">Exact alarms</string>
+    <string name="reminder_exact_on">Exact alarm access is on.</string>
+    <string name="reminder_exact_off">Cue uses inexact reminders. Android may deliver them later than the selected time.</string>
+    <string name="reminder_allow_exact">Open exact alarm settings</string>
+    <string name="reminder_settings_failed">Couldn’t open these settings on this device.</string>
+    <string name="reminder_task_unavailable">This task is no longer available.</string>
+</resources>

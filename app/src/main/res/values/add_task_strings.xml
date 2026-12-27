@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_task_title">Title</string>
+    <string name="add_task_category">Category</string>
+    <string name="add_task_deadline">Deadline</string>
+    <string name="add_task_tonight">Tonight</string>
+    <string name="add_task_this_friday">This Friday</string>
+    <string name="add_task_next_week">Next week</string>
+    <string name="add_task_next_day">Next %1$s</string>
+    <string name="add_task_custom">Custom</string>
+    <string name="add_task_deadline_preview">Due %1$s at %2$s</string>
+    <string name="add_task_change_time">Change time</string>
+    <string name="add_task_select_time">Select time</string>
+    <string name="add_task_set_time">Set time</string>
+    <string name="add_task_next">Next</string>
+    <string name="add_task_past_deadline">Choose a deadline in the future.</string>
+    <string name="add_task_reminders">Reminders</string>
+    <string name="add_task_reminders_need_deadline">Choose a deadline to set reminders.</string>
+    <string name="add_task_reminder_day">1 day before</string>
+    <string name="add_task_reminder_hours">3 hours before</string>
+    <string name="add_task_reminder_at">At deadline</string>
+    <string name="add_task_priority">Priority</string>
+    <string name="add_task_priority_low">Low</string>
+    <string name="add_task_priority_medium">Medium</string>
+    <string name="add_task_priority_high">High</string>
+    <string name="add_task_save_failed">Couldn’t save the task. Try again.</string>
+    <string name="add_task_cancel">Cancel</string>
+    <string name="add_task_save">Save task</string>
+    <string name="add_task_saving">Saving…</string>
+</resources>

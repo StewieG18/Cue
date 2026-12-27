@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_previous">Previous month</string>
+    <string name="calendar_next">Next month</string>
+    <string name="calendar_empty_day">No tasks due on this day.</string>
+    <plurals name="calendar_day_label">
+        <item quantity="one">%1$s, %2$d task</item>
+        <item quantity="other">%1$s, %2$d tasks</item>
+    </plurals>
+    <string name="search_title">Search</string>
+    <string name="search_title_hint">Task title</string>
+    <string name="search_prompt">Type a task title to search.</string>
+    <string name="search_empty">No matching tasks.</string>
+    <string name="search_clear">Clear</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_default_reminders">Default reminders</string>
+    <string name="settings_new_tasks">Used for new tasks. You can change them per task.</string>
+    <string name="settings_default_times">Default time by category</string>
+    <string name="settings_add_custom_reminder">Add custom reminder</string>
+    <string name="reminder_amount">Amount</string>
+    <string name="reminder_amount_range">Enter a number from 1 to %1$d.</string>
+    <string name="reminder_already_exists">That reminder already exists.</string>
+    <string name="reminder_unit_minutes">Minutes before</string>
+    <string name="reminder_unit_hours">Hours before</string>
+    <string name="reminder_unit_days">Days before</string>
+    <string name="reminder_add_action">Add</string>
+    <plurals name="reminder_minutes_before">
+        <item quantity="one">%d minute before</item>
+        <item quantity="other">%d minutes before</item>
+    </plurals>
+    <plurals name="reminder_hours_before">
+        <item quantity="one">%d hour before</item>
+        <item quantity="other">%d hours before</item>
+    </plurals>
+    <plurals name="reminder_days_before">
+        <item quantity="one">%d day before</item>
+        <item quantity="other">%d days before</item>
+    </plurals>
+    <string name="task_open_details">Open task details</string>
+</resources>

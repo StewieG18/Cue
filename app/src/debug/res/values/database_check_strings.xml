@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="database_check_label">Cue Database Check</string>
+    <string name="database_check_action">Database check</string>
+    <string name="database_check_categories">Categories</string>
+    <string name="database_check_add">Add sample task</string>
+    <string name="database_check_add_deadline_examples">Add deadline examples</string>
+    <string name="database_check_open_home">Open Cue Home</string>
+    <string name="database_check_reminder_task">Cue reminder test</string>
+    <string name="database_check_schedule_reminder">Add a 2-minute reminder test</string>
+    <string name="database_check_move_reminder">Move test deadline 2 minutes later</string>
+    <string name="database_check_sample_title">Review Cue database</string>
+    <string name="database_check_tasks">Saved tasks</string>
+    <string name="database_check_empty">No tasks saved yet.</string>
+    <string name="database_check_task_row">%1$s · %2$s</string>
+    <string name="database_check_save_failed">The sample task could not be saved. Check Logcat for details.</string>
+</resources>

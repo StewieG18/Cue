@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_overdue">Overdue</string>
+    <string name="home_today">Today</string>
+    <string name="home_tomorrow">Tomorrow</string>
+    <string name="home_upcoming">Upcoming</string>
+    <string name="home_no_deadline">No deadline</string>
+    <string name="home_deadline">%1$s %2$s</string>
+    <string name="home_priority_low">Low priority</string>
+    <string name="home_priority_medium">Medium priority</string>
+    <string name="home_priority_high">High priority</string>
+    <string name="home_complete">Complete</string>
+    <string name="home_delete">Delete</string>
+    <string name="home_complete_named_task">Complete %1$s</string>
+    <string name="home_delete_named_task">Delete %1$s</string>
+    <string name="home_task_completed">Task completed</string>
+    <string name="home_task_deleted">Task deleted</string>
+    <string name="home_save_failed">Couldn’t update the task. Try again.</string>
+    <string name="home_undo">Undo</string>
+    <string name="home_empty_title">You’re all caught up</string>
+    <string name="home_empty_body">Tap + to add a task.</string>
+    <string name="home_add_task">Add task</string>
+</resources>

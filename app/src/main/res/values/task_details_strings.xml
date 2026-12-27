@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="details_title">Task details</string>
+    <string name="details_save_action">Save</string>
+    <string name="details_edit_task">Edit task</string>
+    <string name="details_delete_task">Delete task</string>
+    <string name="details_delete_title">Delete task?</string>
+    <string name="details_delete_body">The task, its subtasks, and its reminders will be deleted.</string>
+    <string name="details_discard_title">Discard changes?</string>
+    <string name="details_discard_body">Your edits will be lost.</string>
+    <string name="details_discard">Discard</string>
+    <string name="details_keep_editing">Keep editing</string>
+    <string name="details_title_required">Enter a title.</string>
+    <string name="details_category_missing">Select an available category before saving.</string>
+    <string name="details_no_notes">No notes</string>
+    <string name="details_no_subtasks">No subtasks</string>
+    <string name="details_created_on">Created %1$s</string>
+    <string name="details_completed_on">Completed %1$s</string>
+    <string name="details_saved">Changes saved</string>
+    <string name="details_notes">Notes</string>
+    <string name="details_completed">Completed</string>
+    <string name="details_pick_deadline">Set deadline</string>
+    <string name="details_clear_deadline">Clear deadline</string>
+    <string name="details_date_time">%1$s at %2$s</string>
+    <string name="details_subtasks">Subtasks</string>
+    <string name="details_subtask_title">New subtask</string>
+    <string name="details_subtask_add">Add subtask</string>
+    <string name="details_subtask_check">Complete %1$s</string>
+    <string name="details_subtask_delete">Delete %1$s</string>
+    <string name="details_no_reminders">No reminders set</string>
+</resources>

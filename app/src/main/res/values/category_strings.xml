@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="categories_title">Categories</string>
+    <string name="categories_add">Add category</string>
+    <string name="categories_edit">Edit category</string>
+    <string name="categories_empty">Add a category to organize your tasks.</string>
+    <string name="category_name">Name</string>
+    <string name="category_color">Color</string>
+    <string name="category_icon">Icon</string>
+    <string name="category_default_time">Default time</string>
+    <string name="category_meeting_day">Meeting weekday</string>
+    <string name="category_no_weekday">None</string>
+    <string name="category_save">Save category</string>
+    <string name="category_delete">Delete category</string>
+    <string name="category_delete_name">Delete %1$s</string>
+    <string name="category_delete_empty">Delete this category?</string>
+    <string name="category_delete_tasks">Delete tasks</string>
+    <string name="category_move_to">Move to %1$s</string>
+    <string name="category_changed">The category changed. Review it and try again.</string>
+    <string name="category_save_failed">Couldn’t save the category change. Try again.</string>
+    <string name="category_color_slate">Blue gray</string>
+    <string name="category_color_indigo">Indigo</string>
+    <string name="category_color_teal">Teal</string>
+    <string name="category_color_blue">Blue</string>
+    <string name="category_color_green">Green</string>
+    <string name="category_color_amber">Amber</string>
+    <string name="category_color_rose">Rose</string>
+    <string name="category_color_plum">Plum</string>
+    <string name="category_icon_label">Label</string>
+    <string name="category_icon_school">School</string>
+    <string name="category_icon_groups">People</string>
+    <string name="category_icon_work">Work</string>
+    <string name="category_icon_home">Home</string>
+    <string name="category_icon_event">Calendar</string>
+    <string name="home_more_options">More options</string>
+    <string name="home_all_categories">All</string>
+    <string name="home_category_empty">No open tasks in this category</string>
+    <plurals name="category_task_count">
+        <item quantity="one">%d task</item>
+        <item quantity="other">%d tasks</item>
+    </plurals>
+    <plurals name="category_delete_prompt">
+        <item quantity="one">Choose what to do with the %d task in this category.</item>
+        <item quantity="other">Choose what to do with the %d tasks in this category.</item>
+    </plurals>
+</resources>
