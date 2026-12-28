@@ -5,7 +5,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -29,14 +33,17 @@ import com.jhouanese.cue.ui.screens.SettingsViewModel
 import com.jhouanese.cue.ui.screens.TaskDetailsScreen
 import com.jhouanese.cue.ui.screens.TaskDetailsViewModel
 import com.jhouanese.cue.ui.screens.clockChanges
+import com.jhouanese.cue.widget.WidgetIntents
 
 @Composable
 fun CueNavHost(
     application: CueApplication,
     notificationTaskId: Long?,
-    onTaskOpened: () -> Unit,
+    widgetAction: String?,
+    onLaunchHandled: () -> Unit,
 ) {
     val navController = rememberNavController()
+    var addSheetOpen by rememberSaveable { mutableStateOf(false) }
     val repository = application.taskRepository
     val timeChanges = remember(application) { clockChanges(application) }
     val openTask: (Long) -> Unit = { taskId ->
@@ -61,6 +68,8 @@ fun CueNavHost(
             HomeScreen(
                 viewModel = homeViewModel,
                 addTaskViewModel = addTaskViewModel,
+                addSheetOpen = addSheetOpen,
+                onAddSheetChange = { addSheetOpen = it },
                 onReminderAccess = {
                     navController.navigate("reminder_access") { launchSingleTop = true }
                 },
@@ -116,13 +125,18 @@ fun CueNavHost(
         }
     }
 
-    LaunchedEffect(notificationTaskId) {
+    LaunchedEffect(notificationTaskId, widgetAction) {
         if (notificationTaskId != null) {
+            addSheetOpen = false
             navController.navigate("task/$notificationTaskId") {
                 popUpTo("home")
                 launchSingleTop = true
             }
-            onTaskOpened()
+            onLaunchHandled()
+        } else if (widgetAction != null) {
+            navController.popBackStack("home", inclusive = false)
+            addSheetOpen = widgetAction == WidgetIntents.ADD
+            onLaunchHandled()
         }
     }
 }

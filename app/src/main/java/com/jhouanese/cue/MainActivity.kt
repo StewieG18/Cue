@@ -18,19 +18,22 @@ import com.jhouanese.cue.notifications.ReminderIntents
 import com.jhouanese.cue.ui.navigation.CueNavHost
 import com.jhouanese.cue.ui.theme.CueTheme
 import com.jhouanese.cue.ui.theme.cueUsesDarkTheme
+import com.jhouanese.cue.widget.WidgetIntents
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val cueApplication get() = application as CueApplication
     private var notificationTaskId by mutableStateOf<Long?>(null)
+    private var widgetAction by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) {
-            readNotificationIntent(intent)
+            readLaunchIntent(intent)
         } else {
             notificationTaskId = savedInstanceState.getLong(STATE_PENDING_TASK).takeIf { it > 0 }
+            widgetAction = savedInstanceState.getString(STATE_WIDGET_ACTION)
         }
 
         val settings = cueApplication.settings
@@ -48,7 +51,11 @@ class MainActivity : ComponentActivity() {
                 CueNavHost(
                     application = cueApplication,
                     notificationTaskId = notificationTaskId,
-                    onTaskOpened = { notificationTaskId = null },
+                    widgetAction = widgetAction,
+                    onLaunchHandled = {
+                        notificationTaskId = null
+                        widgetAction = null
+                    },
                 )
             }
         }
@@ -68,21 +75,25 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        readNotificationIntent(intent)
+        readLaunchIntent(intent)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         notificationTaskId?.let { outState.putLong(STATE_PENDING_TASK, it) }
+        outState.putString(STATE_WIDGET_ACTION, widgetAction)
     }
 
-    private fun readNotificationIntent(intent: Intent) {
-        if (intent.action == ReminderIntents.OPEN_TASK) {
-            notificationTaskId = intent.getLongExtra(ReminderIntents.TASK_ID, 0L).takeIf { it > 0 }
-        }
+    private fun readLaunchIntent(intent: Intent) {
+        // Widget rows and notifications use the same explicit task intent.
+        notificationTaskId = if (intent.action == ReminderIntents.OPEN_TASK) {
+            intent.getLongExtra(ReminderIntents.TASK_ID, 0L).takeIf { it > 0 }
+        } else null
+        widgetAction = intent.action?.takeIf { it == WidgetIntents.HOME || it == WidgetIntents.ADD }
     }
 
     private companion object {
         const val STATE_PENDING_TASK = "pending_notification_task"
+        const val STATE_WIDGET_ACTION = "pending_widget_action"
     }
 }

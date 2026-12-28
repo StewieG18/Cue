@@ -8,6 +8,8 @@ import com.jhouanese.cue.data.local.Subtask
 import com.jhouanese.cue.data.local.Task
 import com.jhouanese.cue.data.local.TaskSnapshot
 import com.jhouanese.cue.data.local.TaskWithCategory
+import com.jhouanese.cue.data.local.TodayTasks
+import com.jhouanese.cue.data.local.TodayWindow
 import com.jhouanese.cue.domain.model.TaskDetailsDraft
 import com.jhouanese.cue.domain.util.presetReminderMinutes
 import com.jhouanese.cue.domain.util.reminderTriggerMillis
@@ -47,6 +49,7 @@ class TaskRepository(
     private val database: AppDatabase,
     private val scheduler: ReminderScheduler,
     private val notifications: ReminderNotifications,
+    private val onTasksChanged: suspend () -> Unit,
     private val defaultReminders: () -> List<Long> = { presetReminderMinutes },
 ) {
     private val taskDao = database.taskDao()
@@ -98,6 +101,19 @@ class TaskRepository(
 
     fun observeDone(): Flow<List<TaskWithCategory>> = taskDao.observeDone()
 
+    suspend fun todayTasks(
+        nowMillis: Long = System.currentTimeMillis(),
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): TodayTasks = database.withTransaction {
+        val window = TodayWindow(nowMillis, zone)
+        val counts = taskDao.todayCounts(window.start, window.now, window.end)
+        val overdue = taskDao.openDueBetween(Long.MIN_VALUE, window.now, TodayTasks.MAX_ROWS)
+        // Keep the next upcoming task for Small even if overdue tasks fill Large.
+        val remaining = (TodayTasks.MAX_ROWS - overdue.size).coerceAtLeast(1)
+        val upcoming = taskDao.openDueBetween(window.now, window.end, remaining)
+        TodayTasks(window, counts, overdue, upcoming)
+    }
+
     fun observeTask(taskId: Long): Flow<TaskWithCategory?> = taskDao.observeById(taskId)
 
     fun observeSubtasks(taskId: Long): Flow<List<Subtask>> = subtaskDao.observeForTask(taskId)
@@ -113,11 +129,13 @@ class TaskRepository(
     suspend fun deleteSubtask(subtask: Subtask) = subtaskDao.delete(subtask)
 
     suspend fun saveCategory(category: Category): Boolean {
-        return if (category.id == 0L) {
+        val saved = if (category.id == 0L) {
             categoryDao.insert(category) > 0L
         } else {
             categoryDao.update(category) > 0
         }
+        if (saved) onTasksChanged()
+        return saved
     }
 
     suspend fun setCategoryDefaultTime(categoryId: Long, time: LocalTime): Boolean {
@@ -153,6 +171,7 @@ class TaskRepository(
         val (deletedTaskIds, deletedReminders) = deletedRecords
         val remindersByTask = deletedReminders.groupBy { it.taskId }
         deletedTaskIds.forEach { cancelReminders(it, remindersByTask[it].orEmpty()) }
+        onTasksChanged()
         true
     }
 
@@ -173,6 +192,7 @@ class TaskRepository(
                 id to insertReminders(id, triggers)
             }
             if (!task.isDone) scheduler.reschedule(reminders)
+            onTasksChanged()
             taskId
         }
 
@@ -180,6 +200,7 @@ class TaskRepository(
         database.withTransaction {
             tasks.forEach { taskDao.insert(it) }
         }
+        onTasksChanged()
     }
 
     suspend fun updateTask(task: Task) = changeReminders {
@@ -280,6 +301,7 @@ class TaskRepository(
             removed.forEach { scheduler.cancel(it.id) }
             if (!task.isDone) scheduler.reschedule(added)
         }
+        if (task != previous.task) onTasksChanged()
     }
 
     suspend fun deleteTask(task: Task) {
@@ -293,12 +315,14 @@ class TaskRepository(
     suspend fun undoCompletion(taskId: Long, completedAt: Long) = changeReminders {
         if (taskDao.undoCompletion(taskId, completedAt) > 0) {
             scheduler.reschedule(reminderDao.getForTask(taskId))
+            onTasksChanged()
         }
     }
 
     suspend fun reopenTask(taskId: Long) = changeReminders {
         if (taskDao.reopen(taskId) > 0) {
             scheduler.reschedule(reminderDao.getForTask(taskId))
+            onTasksChanged()
         }
     }
 
@@ -306,7 +330,10 @@ class TaskRepository(
         val snapshot = database.withTransaction {
             taskDao.findSnapshot(taskId)?.also { taskDao.delete(it.task) }
         }
-        if (snapshot != null) cancelReminders(taskId, snapshot.reminders)
+        if (snapshot != null) {
+            cancelReminders(taskId, snapshot.reminders)
+            onTasksChanged()
+        }
         snapshot
     }
 
@@ -317,6 +344,7 @@ class TaskRepository(
             snapshot.subtasks.forEach { subtaskDao.insert(it) }
         }
         if (!snapshot.task.isDone) scheduler.reschedule(snapshot.reminders)
+        onTasksChanged()
     }
 
     suspend fun rescheduleFutureReminders() = changeReminders {
@@ -373,7 +401,10 @@ class TaskRepository(
 
     private suspend fun completeTaskAndCancelAlarms(taskId: Long, completedAt: Long): Boolean {
         val markedDone = taskDao.markDone(taskId, completedAt) > 0
-        if (markedDone) cancelReminders(taskId, reminderDao.getForTask(taskId))
+        if (markedDone) {
+            cancelReminders(taskId, reminderDao.getForTask(taskId))
+            onTasksChanged()
+        }
         return markedDone
     }
 

@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Cue</string>
+    <string name="today_widget_name">Today</string>
+    <string name="today_widget_description">See today’s deadlines and overdue tasks. Complete a task or add one from your home screen.</string>
+    <string name="today_widget_loading">Loading tasks…</string>
+    <string name="today_widget_error">Couldn’t load tasks. Open Cue to check them.</string>
+    <string name="today_widget_empty">Nothing due today 🎉</string>
+    <plurals name="today_widget_due">
+        <item quantity="one">%1$d due today</item>
+        <item quantity="other">%1$d due today</item>
+    </plurals>
+    <plurals name="today_widget_late">
+        <item quantity="one">%1$d overdue</item>
+        <item quantity="other">%1$d overdue</item>
+    </plurals>
+    <plurals name="today_widget_more">
+        <item quantity="one">+%1$d more</item>
+        <item quantity="other">+%1$d more</item>
+    </plurals>
+    <string name="today_widget_example">○   Submit lab report</string>
+    <string name="today_widget_example_time">2:30 PM</string>
+    <string name="today_widget_plus">+</string>
 </resources>

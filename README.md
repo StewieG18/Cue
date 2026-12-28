@@ -9,6 +9,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/StewieG18/Cue/releases/latest/download/Cue.apk"><strong>Download Cue for Android</strong></a> ·
+  <a href="https://github.com/StewieG18/Cue/releases/latest">Release notes and checksum</a>
+</p>
+
+<p align="center">
   <a href="#getting-started">Getting started</a> ·
   <a href="#using-cue">Using Cue</a> ·
   <a href="#reminders">Reminders</a> ·
@@ -20,11 +25,23 @@ Cue groups open tasks by urgency so you can see what slipped past its deadline, 
 
 Cue runs on Android 8.0 and newer. Tasks and settings stay on the device. You can use the app without an account or internet connection.
 
+Long-press the Android home screen and choose **Widgets → Cue → Today** to see deadlines, complete tasks or open Add Task. The widget follows Cue’s Light, Dark or System setting. The [Today widget guide](TODAY-WIDGET.md) covers resizing, setup and testing.
+
 | Home | Task details | Calendar |
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/home.png" alt="School tasks grouped into Overdue, Today, and Upcoming" width="245"> | <img src="docs/screenshots/details.png" alt="A field report with a deadline, notes, and two of three subtasks checked" width="245"> | <img src="docs/screenshots/calendar.png" alt="December calendar with two tasks on the selected day" width="245"> |
 
 ## Getting started
+
+### Install on a phone
+
+1. Open the [latest GitHub release](https://github.com/StewieG18/Cue/releases/latest) on Android 8.0 or newer and download **Cue.apk** under **Assets**. The APK includes the app and its widget.
+2. Open the file. If Android asks, allow that browser or file manager to install apps from this source, then tap **Install**. You can turn the permission off again afterward.
+3. Open Cue, tap **+** to create a task and visit **Reminders** to configure alerts.
+
+**Upgrading from a development build?** The first public release uses a new signing certificate. Android cannot install it over the earlier test APKs. Cue stores tasks locally and has no export feature. Keep the test app installed until you have copied any tasks you need to keep. Uninstalling it deletes its data.
+
+For updates between public releases, install the newer signed APK over the current one. The [release guide](RELEASING.md) explains how to verify a download.
 
 ### Prerequisites
 
@@ -35,7 +52,7 @@ Cue runs on Android 8.0 and newer. Tasks and settings stay on the device. You ca
 | Android SDK | Platform 37.2 and Build Tools 36.0.0 |
 | Run target | Android phone or emulator with API 26 or higher |
 | Build system | Gradle 9.6.0 via the included wrapper |
-| Application | `com.jhouanese.cue` · version `0.1.0` · target SDK 37 |
+| Application | `com.jhouanese.cue` · version `1.0.0` · target SDK 37 |
 
 The Gradle daemon uses JDK 25. The app's [Java compilation settings](app/build.gradle.kts) target Java 17.
 
@@ -135,6 +152,7 @@ Cue uses Kotlin, Jetpack Compose, Material 3, and Navigation Compose in a single
 | [Room data layer](app/src/main/java/com/jhouanese/cue/data/local) | Define entities, queries, default categories, and migrations. KSP generates Room implementations. |
 | [Preferences](app/src/main/java/com/jhouanese/cue/data/preferences/CueSettings.kt) | Persist theme and default reminder choices using SharedPreferences. |
 | [Notifications](app/src/main/java/com/jhouanese/cue/notifications) | Schedule alarms, deliver notifications, and handle actions and reboot recovery. |
+| [Today widget](app/src/main/java/com/jhouanese/cue/widget) | Use Jetpack Glance to display upcoming and overdue tasks, handle taps and refresh when tasks or themes change. |
 
 Dependency versions live in [gradle/libs.versions.toml](gradle/libs.versions.toml). The debug build includes a [database check screen](app/src/debug/java/com/jhouanese/cue/DatabaseCheckActivity.kt) for adding examples and exercising reminder delivery. Release builds omit this menu entry.
 
@@ -152,6 +170,7 @@ Run `:app:testDebugUnitTest` for the JVM suite and `:app:lintDebug` for Android 
 
 - [QuickPickTest](app/src/test/java/com/jhouanese/cue/domain/util/QuickPickTest.kt) covers category defaults, cutoffs, weekdays, midnight, time zones, and daylight saving transitions.
 - [TaskListTest](app/src/test/java/com/jhouanese/cue/ui/screens/TaskListTest.kt) covers equal deadlines, undated tasks, section boundaries, a large sorted list, form clock updates, and title matching.
+- [TodayTasksTest](app/src/test/java/com/jhouanese/cue/widget/TodayTasksTest.kt) checks local midnights, daylight saving transitions, empty days and the next task when overdue rows fill the widget.
 
 ### Check a reminder on a device
 

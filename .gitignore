@@ -14,6 +14,9 @@
 *.jks
 *.keystore
 *.p12
+*.pfx
+*.key
+*.dpapi
 keystore.properties
 signing.properties
 .env

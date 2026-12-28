@@ -15,6 +15,29 @@ private const val LIST_ITEMS =
 
 @Dao
 interface TaskDao {
+    @Query(
+        """
+        SELECT COUNT(CASE WHEN deadlineMillis < :now THEN 1 END) AS overdue,
+               COUNT(CASE WHEN deadlineMillis >= :start THEN 1 END) AS dueToday,
+               COUNT(*) AS total
+        FROM tasks
+        WHERE isDone = 0 AND deadlineMillis < :end
+        """,
+    )
+    suspend fun todayCounts(start: Long, now: Long, end: Long): TodayCounts
+
+    @Query(
+        """
+        SELECT t.id, substr(t.title, 1, 160) AS title, t.deadlineMillis, c.colorHex
+        FROM tasks AS t JOIN categories AS c ON c.id = t.categoryId
+        WHERE t.isDone = 0 AND t.deadlineMillis >= :start AND t.deadlineMillis < :end
+        ORDER BY t.deadlineMillis ASC,
+                 CASE t.priority WHEN 'HIGH' THEN 0 WHEN 'MEDIUM' THEN 1 ELSE 2 END, t.id
+        LIMIT :limit
+        """,
+    )
+    suspend fun openDueBetween(start: Long, end: Long, limit: Int): List<TodayTask>
+
     @Transaction
     @Query("$LIST_ITEMS WHERE isDone = 0 $TASK_ORDER")
     fun observeOpenItems(): Flow<List<TaskListItem>>

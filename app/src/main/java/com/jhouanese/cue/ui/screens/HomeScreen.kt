@@ -33,7 +33,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +58,8 @@ import com.jhouanese.cue.ui.components.rememberDeadlineFormatter
 fun HomeScreen(
     viewModel: HomeViewModel,
     addTaskViewModel: AddTaskViewModel,
+    addSheetOpen: Boolean,
+    onAddSheetChange: (Boolean) -> Unit,
     onReminderAccess: () -> Unit,
     onManageCategories: () -> Unit,
     onOpenCalendar: () -> Unit,
@@ -68,7 +69,6 @@ fun HomeScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHost = remember { SnackbarHostState() }
-    var addSheetOpen by rememberSaveable { mutableStateOf(false) }
     val addTaskLabel = stringResource(R.string.home_add_task)
 
     val currentNotice by viewModel.notice.collectAsStateWithLifecycle()
@@ -115,7 +115,7 @@ fun HomeScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { addSheetOpen = true }) {
+            FloatingActionButton(onClick = { onAddSheetChange(true) }) {
                 Text(
                     text = "+",
                     style = MaterialTheme.typography.headlineMedium,
@@ -155,7 +155,7 @@ fun HomeScreen(
         AddTaskSheet(
             viewModel = addTaskViewModel,
             categories = state.categories,
-            onDismiss = { addSheetOpen = false },
+            onDismiss = { onAddSheetChange(false) },
             onManageCategories = onManageCategories,
         )
     }

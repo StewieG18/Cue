@@ -21,14 +21,19 @@ internal data class CuePreferences(
     val customReminders: List<Long> = emptyList(),
 )
 
-internal class CueSettings(private val preferences: SharedPreferences) {
+internal class CueSettings(
+    private val preferences: SharedPreferences,
+    private val onThemeChanged: () -> Unit,
+) {
     private val current = MutableStateFlow(read())
     val state = current.asStateFlow()
     val theme = state.map { it.theme }.distinctUntilChanged()
 
     fun setTheme(theme: CueThemeMode) {
+        if (current.value.theme == theme) return
         preferences.edit { putString(THEME, theme.name) }
         current.update { it.copy(theme = theme) }
+        onThemeChanged()
     }
 
     fun setDefaultReminder(minutes: Long, enabled: Boolean) {
