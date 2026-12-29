@@ -14,6 +14,15 @@
         android:logo="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/Theme.Cue">
+        <provider
+            android:name=".data.images.TaskPhotoProvider"
+            android:authorities="${applicationId}.taskimages"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/task_camera_paths" />
+        </provider>
         <activity
             android:name=".MainActivity"
             android:exported="true"

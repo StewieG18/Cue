@@ -80,6 +80,7 @@ internal class TaskDetailsViewModel(
         val draft = TaskDetailsDraft(
             title = task.title,
             notes = task.notes,
+            imageName = task.imageName,
             categoryId = task.categoryId,
             priority = task.priority,
             deadlineMillis = task.deadlineMillis,
@@ -97,7 +98,22 @@ internal class TaskDetailsViewModel(
     }
 
     fun discardDraft() {
-        if (!mutableBusy.value) savedState[EDIT_SESSION] = null
+        if (mutableBusy.value) return
+        val session = editSession.value ?: return
+        if (session.draft.imageName != session.original.imageName) repository.images.discard(session.draft.imageName)
+        savedState[EDIT_SESSION] = null
+    }
+
+    fun changeImage(name: String?) {
+        val session = editSession.value
+        if (session == null || mutableBusy.value) {
+            // A delayed picker result can arrive after the editor was closed.
+            if (name != session?.draft?.imageName) repository.images.discard(name)
+            return
+        }
+        if (name == session.draft.imageName) return
+        if (session.draft.imageName != session.original.imageName) repository.images.discard(session.draft.imageName)
+        changeDraft { copy(imageName = name) }
     }
 
     fun save() {
@@ -125,7 +141,7 @@ internal class TaskDetailsViewModel(
     }
 
     fun deleteTask() = write {
-        repository.deleteTaskWithUndo(taskId)
+        repository.deletePermanently(taskId)
         mutableDeleted.value = true
     }
 

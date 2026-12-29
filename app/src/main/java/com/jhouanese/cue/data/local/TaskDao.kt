@@ -15,6 +15,12 @@ private const val LIST_ITEMS =
 
 @Dao
 interface TaskDao {
+    @Query("SELECT imageName FROM tasks WHERE imageName IS NOT NULL AND categoryId = :categoryId")
+    suspend fun imageNamesForCategory(categoryId: Long): List<String>
+
+    @Query("SELECT imageName FROM tasks WHERE imageName IS NOT NULL")
+    suspend fun allImageNames(): List<String>
+
     @Query(
         """
         SELECT COUNT(CASE WHEN deadlineMillis < :now THEN 1 END) AS overdue,

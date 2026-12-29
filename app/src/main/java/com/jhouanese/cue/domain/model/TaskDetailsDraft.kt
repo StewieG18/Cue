@@ -6,6 +6,7 @@ import java.io.Serializable
 internal data class TaskDetailsDraft(
     val title: String,
     val notes: String,
+    val imageName: String?,
     val categoryId: Long,
     val priority: Priority,
     val deadlineMillis: Long?,

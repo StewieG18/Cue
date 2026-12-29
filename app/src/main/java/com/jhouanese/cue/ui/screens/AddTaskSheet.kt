@@ -40,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jhouanese.cue.CueApplication
 import com.jhouanese.cue.R
 import com.jhouanese.cue.data.local.Category
 import com.jhouanese.cue.data.local.Priority
@@ -49,6 +50,8 @@ import com.jhouanese.cue.domain.util.resolveQuickPick
 import com.jhouanese.cue.ui.components.DeadlineDateDialog
 import com.jhouanese.cue.ui.components.DeadlineTimeDialog
 import com.jhouanese.cue.ui.components.ReminderTimingChips
+import com.jhouanese.cue.ui.components.TaskImageSection
+import com.jhouanese.cue.ui.components.rememberTaskImagePicker
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -74,6 +77,13 @@ internal fun AddTaskSheet(
     val lastUsedCategoryId = remember { viewModel.lastUsedCategoryId }
 
     var title by rememberSaveable { mutableStateOf("") }
+    var imageName by rememberSaveable { mutableStateOf<String?>(null) }
+    val images = (LocalContext.current.applicationContext as CueApplication).images
+    fun changeImage(name: String?) {
+        if (name != imageName) images.discard(imageName)
+        imageName = name
+    }
+    val imagePicker = rememberTaskImagePicker(::changeImage)
     var selectedCategoryId by rememberSaveable { mutableStateOf<Long?>(null) }
     var quickPick by rememberSaveable { mutableStateOf<QuickPickOption?>(QuickPickOption.TODAY) }
     var quickPickTime by rememberSaveable { mutableLongStateOf(System.currentTimeMillis()) }
@@ -124,7 +134,8 @@ internal fun AddTaskSheet(
     }
 
     fun dismissSheet() {
-        if (saving) return
+        if (saving || saveState == AddTaskSaveState.SAVED) return
+        changeImage(null)
         viewModel.resetSaveResult()
         onDismiss()
     }
@@ -169,6 +180,8 @@ internal fun AddTaskSheet(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                 )
+
+                TaskImageSection(imageName, imagePicker, enabled = !saving, onRemove = { changeImage(null) })
 
                 Column {
                     FieldLabel(R.string.add_task_category)
@@ -328,10 +341,10 @@ internal fun AddTaskSheet(
                     Text(stringResource(R.string.add_task_cancel))
                 }
                 Button(
-                    enabled = title.isNotBlank() && category != null && !deadlinePassed && !saving,
+                    enabled = title.isNotBlank() && category != null && !deadlinePassed && !saving && !imagePicker.loading,
                     onClick = {
                         category?.let {
-                            viewModel.save(title, it.id, deadlineMillis, priority, reminderChoices)
+                            viewModel.save(title, it.id, deadlineMillis, priority, reminderChoices, imageName)
                         }
                     },
                 ) {

@@ -23,6 +23,8 @@
 
 Cue groups open tasks by urgency so you can see what slipped past its deadline, what needs attention today, and what can wait. Each category has its own default time. For example, choosing **Tomorrow** sets a school assignment for 11:59 PM and a meeting for 9:00 AM.
 
+Attach a [reference image](#attach-a-reference-image) to keep a whiteboard photo, assignment screenshot or receipt with its task. Tap the thumbnail to zoom in.
+
 Cue runs on Android 8.0 and newer. Tasks and settings stay on the device. You can use the app without an account or internet connection.
 
 Long-press the Android home screen and choose **Widgets → Cue → Today** to see deadlines, complete tasks or open Add Task. The widget follows Cue’s Light, Dark or System setting. The [Today widget guide](TODAY-WIDGET.md) covers resizing, setup and testing.
@@ -52,7 +54,7 @@ For updates between public releases, install the newer signed APK over the curre
 | Android SDK | Platform 37.2 and Build Tools 36.0.0 |
 | Run target | Android phone or emulator with API 26 or higher |
 | Build system | Gradle 9.6.0 via the included wrapper |
-| Application | `com.jhouanese.cue` · version `1.0.0` · target SDK 37 |
+| Application | `com.jhouanese.cue` · version `1.1.0` · target SDK 37 |
 
 The Gradle daemon uses JDK 25. The app's [Java compilation settings](app/build.gradle.kts) target Java 17.
 
@@ -103,6 +105,14 @@ The installable debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. The
 | Tap a category chip | Filter the open tasks on Home. **All** clears the filter. |
 | Tap the calendar | Pick a date to see its tasks. Dots include completed tasks. |
 | Tap the magnifying glass | Search part of a title, including completed tasks. Open a result and edit its completion status to reopen it. |
+
+### Attach a reference image
+
+In Add Task or Edit, find **Refer to image**. Choose **Take photo** to open the camera or **Gallery** to pick one image. A new selection replaces the thumbnail in the draft. Tap **Remove** to clear it. Saving commits your choice. Cancelling an edit keeps the previously saved image.
+
+Tap the thumbnail in the form or task details to open the full-screen viewer. Pinch or double-tap to zoom, drag to pan and tap the zoom percentage to return to the whole image. The **−** and **+** buttons also adjust zoom.
+
+Cue copies the selected image into private app storage. Images can be up to 64 MiB each. The app uses Android’s camera and media picker without requesting camera or whole-library access. Removing a reference leaves the original gallery photo alone.
 
 ### Deadline shortcuts
 
@@ -160,7 +170,7 @@ Dependency versions live in [gradle/libs.versions.toml](gradle/libs.versions.tom
 
 Room stores categories, tasks, subtasks, and reminders in `cue.db`. Each task belongs to a category and can own many subtasks and reminders. Dates are stored as epoch milliseconds. The UI formats them in the device's current time zone.
 
-The [exported Room schemas](app/schemas/com.jhouanese.cue.data.local.AppDatabase) cover versions 1 and 2. The [migration](app/src/main/java/com/jhouanese/cue/data/local/AppDatabase.kt) adds `isSnooze` to distinguish a snoozed alert from a regular reminder.
+The [exported Room schemas](app/schemas/com.jhouanese.cue.data.local.AppDatabase) cover versions 1 through 3. The [migrations](app/src/main/java/com/jhouanese/cue/data/local/AppDatabase.kt) add `isSnooze` for reminders and a nullable `imageName` for tasks. Only the filename goes into Room. Existing tasks start without an image.
 
 Cue has no account, sync service, or in-app export. The manifest disables automatic backup and the [data extraction rules](app/src/main/res/xml/data_extraction_rules.xml) exclude app data from backup and transfer. **Clearing app storage or uninstalling Cue removes local tasks.**
 
@@ -171,6 +181,15 @@ Run `:app:testDebugUnitTest` for the JVM suite and `:app:lintDebug` for Android 
 - [QuickPickTest](app/src/test/java/com/jhouanese/cue/domain/util/QuickPickTest.kt) covers category defaults, cutoffs, weekdays, midnight, time zones, and daylight saving transitions.
 - [TaskListTest](app/src/test/java/com/jhouanese/cue/ui/screens/TaskListTest.kt) covers equal deadlines, undated tasks, section boundaries, a large sorted list, form clock updates, and title matching.
 - [TodayTasksTest](app/src/test/java/com/jhouanese/cue/widget/TodayTasksTest.kt) checks local midnights, daylight saving transitions, empty days and the next task when overdue rows fill the widget.
+- [ImageViewportTest](app/src/test/java/com/jhouanese/cue/ui/components/ImageViewportTest.kt) checks zoom limits, focal points, panning and reset.
+
+### Check a reference image on a device
+
+1. Install Cue 1.0.0, save a task, then install 1.1.0 over it. Open the existing task and check that it has no reference yet.
+2. In **Edit**, select **Gallery**, choose a portrait screenshot and save. Tap the thumbnail to check the full image, zoom controls and panning.
+3. Replace the image using **Take photo**, then cancel the edit and discard changes. The original screenshot should remain.
+4. Create a new task with a camera image, restart Cue, and check the thumbnail. Swipe left to delete the task, then press **Undo**. The image should return with it.
+5. Edit the task, tap **Remove**, and save. Check that the reference section disappears from the reader. Confirm the gallery original remains available.
 
 ### Check a reminder on a device
 

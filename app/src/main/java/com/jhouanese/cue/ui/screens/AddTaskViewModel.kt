@@ -42,6 +42,7 @@ class AddTaskViewModel internal constructor(
         deadlineMillis: Long?,
         priority: Priority,
         reminderChoices: List<Long>,
+        imageName: String?,
     ) {
         val currentState = mutableSaveState.value
         if (currentState == AddTaskSaveState.SAVING || currentState == AddTaskSaveState.SAVED) return
@@ -65,6 +66,7 @@ class AddTaskViewModel internal constructor(
                 repository.addTaskWithReminders(
                     task = Task(
                         title = trimmedTitle,
+                        imageName = imageName,
                         categoryId = categoryId,
                         deadlineMillis = deadlineMillis,
                         priority = priority,

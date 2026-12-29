@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Category::class, Task::class, Reminder::class, Subtask::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -30,7 +30,7 @@ abstract class AppDatabase : RoomDatabase() {
                     "cue.db",
                 )
                     .addCallback(SeedCategories)
-                    .addMigrations(ReminderKindMigration)
+                    .addMigrations(ReminderKindMigration, TaskImageMigration)
                     .build()
                     .also { instance = it }
             }
@@ -50,6 +50,12 @@ abstract class AppDatabase : RoomDatabase() {
                 )
                 """.trimIndent(),
             )
+        }
+    }
+
+    private object TaskImageMigration : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE tasks ADD COLUMN imageName TEXT")
         }
     }
 

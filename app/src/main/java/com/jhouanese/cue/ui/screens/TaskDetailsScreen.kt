@@ -64,6 +64,9 @@ import com.jhouanese.cue.ui.components.CompletionCelebration
 import com.jhouanese.cue.ui.components.DeadlineDateDialog
 import com.jhouanese.cue.ui.components.DeadlineTimeDialog
 import com.jhouanese.cue.ui.components.ReminderTimingChips
+import com.jhouanese.cue.ui.components.TaskImagePicker
+import com.jhouanese.cue.ui.components.TaskImageSection
+import com.jhouanese.cue.ui.components.rememberTaskImagePicker
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -80,6 +83,7 @@ internal fun TaskDetailsScreen(viewModel: TaskDetailsViewModel, onBack: () -> Un
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
+    val imagePicker = rememberTaskImagePicker(viewModel::changeImage)
     val snackbar = remember { SnackbarHostState() }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -114,7 +118,7 @@ internal fun TaskDetailsScreen(viewModel: TaskDetailsViewModel, onBack: () -> Un
                 onEdit = viewModel::startEditing,
                 onDelete = { confirmDelete = true },
                 onSave = viewModel::save,
-                canSave = canSave,
+                canSave = canSave && !imagePicker.loading,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -125,7 +129,7 @@ internal fun TaskDetailsScreen(viewModel: TaskDetailsViewModel, onBack: () -> Un
                     if (details == null) CircularProgressIndicator()
                     else Text(stringResource(R.string.reminder_task_unavailable))
                 }
-                isEditing -> TaskDetailsEditor(details, viewModel, busy)
+                isEditing -> TaskDetailsEditor(details, viewModel, busy, imagePicker)
                 else -> TaskDetailsReader(details, busy, viewModel::checkSubtask)
             }
             Box(
@@ -218,6 +222,7 @@ private fun TaskDetailsEditor(
     details: TaskDetailsState,
     viewModel: TaskDetailsViewModel,
     busy: Boolean,
+    imagePicker: TaskImagePicker,
 ) {
     val item = checkNotNull(details.task)
     val task = item.task
@@ -264,6 +269,10 @@ private fun TaskDetailsEditor(
                 minLines = 3,
                 maxLines = 8,
             )
+        }
+        item {
+            TaskImageSection(draft?.imageName, imagePicker, enabled = !busy,
+                onRemove = { viewModel.changeImage(null) })
         }
         item {
             Column {
@@ -503,6 +512,9 @@ private fun TaskDetailsReader(
                 if (task.notes.isBlank()) Text(stringResource(R.string.details_no_notes), color = colors.onSurfaceVariant)
                 else Text(task.notes)
             }
+        }
+        if (task.imageName != null) {
+            item { TaskImageSection(task.imageName) }
         }
         item { DetailsSectionHeading(R.string.details_subtasks, divider = true) }
         if (details.subtasks.isEmpty()) {

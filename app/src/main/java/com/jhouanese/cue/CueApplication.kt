@@ -3,6 +3,7 @@ package com.jhouanese.cue
 import android.app.Application
 import android.content.res.Configuration
 import android.os.Build
+import com.jhouanese.cue.data.images.TaskImageStore
 import com.jhouanese.cue.data.local.AppDatabase
 import com.jhouanese.cue.data.preferences.CueSettings
 import com.jhouanese.cue.data.preferences.CueThemeMode
@@ -19,10 +20,12 @@ class CueApplication : Application() {
     private var nightMode = Configuration.UI_MODE_NIGHT_UNDEFINED
     val reminderScheduler by lazy { ReminderScheduler(this) }
     val reminderNotifications by lazy { ReminderNotifications(this) }
+    val images by lazy { TaskImageStore(this) }
     val taskRepository by lazy {
         TaskRepository(
             AppDatabase.getInstance(this), reminderScheduler, reminderNotifications,
             onTasksChanged = { WidgetUpdater.requestRefresh(this) },
+            images = images,
             defaultReminders = { settings.state.value.defaultReminders },
         )
     }
@@ -31,6 +34,7 @@ class CueApplication : Application() {
         super.onCreate()
         nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         reminderNotifications.createChannel()
+        images.cleanUp { AppDatabase.getInstance(this).taskDao().allImageNames() }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

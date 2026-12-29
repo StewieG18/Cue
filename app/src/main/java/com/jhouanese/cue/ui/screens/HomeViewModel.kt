@@ -49,6 +49,7 @@ enum class HomeNoticeKind {
 
 class HomeNotice internal constructor(
     val kind: HomeNoticeKind,
+    internal val onExpired: (() -> Unit)? = null,
     internal val undo: (suspend () -> Unit)? = null,
 ) {
     val canUndo: Boolean get() = undo != null
@@ -95,7 +96,11 @@ class HomeViewModel(private val repository: TaskRepository, timeChanges: Flow<Un
 
     fun deleteTask(taskId: Long) = editTasks {
         val snapshot = repository.deleteTaskWithUndo(taskId) ?: return@editTasks
-        enqueue(HomeNotice(HomeNoticeKind.DELETED) { repository.restoreTask(snapshot) })
+        enqueue(HomeNotice(
+            kind = HomeNoticeKind.DELETED,
+            onExpired = { repository.images.discard(snapshot.task.imageName) },
+            undo = { repository.restoreTask(snapshot) },
+        ))
     }
 
     fun finishNotice(notice: HomeNotice, undoRequested: Boolean) {
@@ -103,6 +108,8 @@ class HomeViewModel(private val repository: TaskRepository, timeChanges: Flow<Un
         notices.value = notices.value.drop(1)
         if (undoRequested) {
             editTasks { notice.undo?.invoke() }
+        } else {
+            notice.onExpired?.invoke()
         }
     }
 

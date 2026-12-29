@@ -33,4 +33,5 @@ data class Task(
     val isDone: Boolean = false,
     val createdAt: Long,
     val completedAt: Long? = null,
+    val imageName: String? = null,
 )

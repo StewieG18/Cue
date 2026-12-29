@@ -1,6 +1,7 @@
 package com.jhouanese.cue.data.repository
 
 import androidx.room.withTransaction
+import com.jhouanese.cue.data.images.TaskImageStore
 import com.jhouanese.cue.data.local.AppDatabase
 import com.jhouanese.cue.data.local.Category
 import com.jhouanese.cue.data.local.Reminder
@@ -50,6 +51,7 @@ class TaskRepository(
     private val scheduler: ReminderScheduler,
     private val notifications: ReminderNotifications,
     private val onTasksChanged: suspend () -> Unit,
+    internal val images: TaskImageStore,
     private val defaultReminders: () -> List<Long> = { presetReminderMinutes },
 ) {
     private val taskDao = database.taskDao()
@@ -143,6 +145,7 @@ class TaskRepository(
     }
 
     suspend fun deleteCategory(category: Category, removal: CategoryRemoval): Boolean = changeReminders {
+        var deletedImages = emptyList<String>()
         val deletedRecords = database.withTransaction {
             val taskIds = taskDao.getIdsForCategory(category.id)
             val result = when (removal) {
@@ -159,6 +162,7 @@ class TaskRepository(
                     emptyList<Long>() to emptyList<Reminder>()
                 }
                 CategoryRemoval.DeleteTasks -> {
+                    deletedImages = taskDao.imageNamesForCategory(category.id)
                     val reminders = reminderDao.getForCategory(category.id)
                     taskDao.deleteForCategory(category.id)
                     taskIds to reminders
@@ -169,6 +173,7 @@ class TaskRepository(
         } ?: return@changeReminders false
 
         val (deletedTaskIds, deletedReminders) = deletedRecords
+        deletedImages.forEach(images::discard)
         val remindersByTask = deletedReminders.groupBy { it.taskId }
         deletedTaskIds.forEach { cancelReminders(it, remindersByTask[it].orEmpty()) }
         onTasksChanged()
@@ -227,6 +232,7 @@ class TaskRepository(
         val updated = task.copy(
             title = draft.title.trim().takeIf { draft.title != original.title } ?: task.title,
             notes = draft.notes.takeIf { it != original.notes } ?: task.notes,
+            imageName = if (draft.imageName != original.imageName) draft.imageName else task.imageName,
             deadlineMillis = deadline,
             categoryId = categoryId,
             priority = draft.priority.takeIf { it != original.priority } ?: task.priority,
@@ -301,11 +307,17 @@ class TaskRepository(
             removed.forEach { scheduler.cancel(it.id) }
             if (!task.isDone) scheduler.reschedule(added)
         }
+        if (task.imageName != previous.task.imageName) images.discard(previous.task.imageName)
         if (task != previous.task) onTasksChanged()
     }
 
     suspend fun deleteTask(task: Task) {
-        deleteTaskWithUndo(task.id)
+        deletePermanently(task.id)
+    }
+
+    suspend fun deletePermanently(taskId: Long) {
+        val snapshot = deleteTaskWithUndo(taskId) ?: return
+        images.discard(snapshot.task.imageName)
     }
 
     suspend fun completeTask(taskId: Long, completedAt: Long): Boolean = changeReminders {
