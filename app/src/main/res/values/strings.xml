@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Cue</string>
+    <string name="all_tasks_widget_name">All tasks</string>
+    <string name="all_tasks_widget_description">Scroll through all open tasks, including future tasks and tasks without a deadline.</string>
+    <string name="all_tasks_widget_title">All tasks  ·  %1$d</string>
+    <string name="all_tasks_widget_previous">Previous page</string>
+    <string name="all_tasks_widget_next">Next page</string>
+    <string name="all_tasks_widget_page">%1$d / %2$d</string>
+    <string name="all_tasks_widget_example">○   Return library books</string>
+    <string name="all_tasks_widget_undated_example">○   Organize photos</string>
     <string name="today_widget_name">Today</string>
     <string name="today_widget_description">See today’s deadlines and overdue tasks. Complete a task or add one from your home screen.</string>
     <string name="today_widget_loading">Loading tasks…</string>

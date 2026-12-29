@@ -17,6 +17,10 @@ data class TodayWindow(val now: Long, val zone: ZoneId) {
     val date = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
     val start = date.atStartOfDay(zone).toInstant().toEpochMilli()
     val end = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+    val tomorrowEnd = date.plusDays(2).atStartOfDay(zone).toInstant().toEpochMilli()
+
+    fun refreshAt(nextDeadline: Long?): Long =
+        if (nextDeadline != null && nextDeadline < end) nextDeadline + 1 else end
 }
 
 data class TodayTasks(
@@ -26,8 +30,7 @@ data class TodayTasks(
     val upcoming: List<TodayTask>,
 ) {
     val next = upcoming.firstOrNull() ?: overdue.firstOrNull()
-    val refreshAt = upcoming.firstOrNull()?.let { minOf(it.deadlineMillis + 1, window.end) }
-        ?: window.end
+    val refreshAt = window.refreshAt(upcoming.firstOrNull()?.deadlineMillis)
 
     companion object {
         const val MAX_ROWS = 7

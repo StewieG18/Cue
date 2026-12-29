@@ -1,11 +1,21 @@
-# Cue Today widget
+# Cue home screen widgets
 
 ## Try it on the emulator
 
 1. Run the **app** configuration once, then press Android’s Home button.
-2. Long-press an empty area on the launcher. Choose **Widgets**, search for **Cue**, and expand **Cue → Today**.
-3. Drag **Today** onto an empty area. Some launchers offer **Add** when you tap the preview.
+2. Long-press an empty area on the launcher. Choose **Widgets**, search for **Cue**, and expand **Cue**.
+3. Drag **All tasks** or **Today** onto an empty area. Some launchers offer **Add** when you tap the preview.
 4. Long-press the widget and drag its handles to resize it. Tap outside the frame to finish.
+
+## All tasks
+
+The default size is 4×3. Scroll through **Overdue**, **Today**, **Tomorrow**, **Upcoming** and **No deadline**. Empty groups disappear. Wider widgets show an open count. Narrow widgets put the deadline below the title.
+
+When more than 24 tasks are open, use the bottom arrows to switch pages. Each widget remembers its own page. Cue sends only one page to the launcher at a time to keep updates small.
+
+In either widget, tap the circle to complete a task and cancel its reminders, a title to open task details, the header for Home, or **+** to add a task.
+
+## Today
 
 | Approximate grid | Content |
 | --- | --- |
@@ -13,17 +23,21 @@
 | 4×2 | Today, local date, and up to three rows in deadline order. |
 | 4×4 | Up to seven rows in **Overdue** and **Today** groups. **+N more** opens Home. |
 
-A task due earlier today counts toward both the calendar-date count and the overdue count in Small. The larger lists show it once under Overdue. A task with no deadline stays in the app. If there are no open deadlines before tomorrow, the widget shows **Nothing due today 🎉**.
+A task due earlier today counts toward both the calendar-date count and the overdue count in Small. The larger lists show it once under Overdue. Undated tasks appear in All tasks. If there are no open deadlines before tomorrow, the widget shows **Nothing due today 🎉**.
 
 The launcher reports available space in dp. **SizeMode.Responsive** uses 110×110, 230×110 and 230×260 dp as the three layout sizes. The grid dimensions can vary with the launcher and display settings. The title gets the remaining row width and Glance truncates it with an ellipsis. The list scrolls below the header if the host is short or the font is large.
 
-## Files in this change
+## Widget files
 
 The Kotlin paths below start at `app/src/main/java/com/jhouanese/cue/` unless marked otherwise.
 
-| New file | Role |
+| File | Role |
 | --- | --- |
-| [widget/TodayWidget.kt](app/src/main/java/com/jhouanese/cue/widget/TodayWidget.kt) | Glance entry point, three layouts, task rows and tap targets |
+| [widget/TodayWidget.kt](app/src/main/java/com/jhouanese/cue/widget/TodayWidget.kt) | Glance entry point, three layouts |
+| [widget/AllTasksWidget.kt](app/src/main/java/com/jhouanese/cue/widget/AllTasksWidget.kt) | Open tasks and page controls |
+| [widget/TaskWidgetFrame.kt](app/src/main/java/com/jhouanese/cue/widget/TaskWidgetFrame.kt) | Shared header, task rows and tap targets |
+| [data/local/AllTasksPage.kt](app/src/main/java/com/jhouanese/cue/data/local/AllTasksPage.kt) | Date groups, page boundaries and next refresh |
+| [res/xml/all_tasks_widget_info.xml](app/src/main/res/xml/all_tasks_widget_info.xml) | All tasks provider and [preview](app/src/main/res/layout/all_tasks_widget_preview.xml) |
 | [widget/TodayWidgetReceiver.kt](app/src/main/java/com/jhouanese/cue/widget/TodayWidgetReceiver.kt) | Widget lifecycle and clock, boot and app update broadcasts |
 | [widget/CompleteTaskAction.kt](app/src/main/java/com/jhouanese/cue/widget/CompleteTaskAction.kt) | The circle’s ActionCallback |
 | [widget/WidgetIntents.kt](app/src/main/java/com/jhouanese/cue/widget/WidgetIntents.kt) | Explicit Home and Add Task intents |
@@ -60,13 +74,28 @@ debugImplementation(libs.androidx.glance.appwidget.preview)
 debugImplementation(libs.androidx.glance.preview)
 ```
 
-Open **Cue → ⋮ → Settings → Theme**. A single choice controls the app and all installed Today widgets. **Light** and **Dark** stay fixed even when the phone uses the opposite mode. **System** follows Android’s day and night setting.
+Open **Cue → ⋮ → Settings → Theme**. A single choice controls the app and all installed widgets. **Light** and **Dark** stay fixed even when the phone uses the opposite mode. **System** follows Android’s day and night setting.
 
 [Theme.kt](app/src/main/java/com/jhouanese/cue/ui/theme/Theme.kt) provides the same Material 3 palette to the app and [GlanceTheme](https://developer.android.com/develop/ui/compose/glance/theme). Both use Material You on Android 12 and later and Cue’s fallback palettes on older devices. The widget uses Cue’s screen background and keeps category dots and overdue labels distinct.
 
 [CueSettings.kt](app/src/main/java/com/jhouanese/cue/data/preferences/CueSettings.kt) notifies the application only when the selected mode changes. [WidgetUpdater.kt](app/src/main/java/com/jhouanese/cue/widget/WidgetUpdater.kt) refreshes installed widgets off the main thread. A running widget session updates its colors independently of task data, so a theme change needs no additional Room query or alarm scheduling in that session. In System mode Android 12 and later receive both palettes and can switch between them while Cue is closed. Older Android versions receive the current palette when a widget renders or Cue observes a system mode change.
 
 ## Room and sorting
+
+### All tasks
+
+`TaskRepository.allTasksPage` reads the open count and the next deadline, then fetches the selected page within the same transaction. The next refresh covers deadlines on other pages. The widget skips notes and reference images.
+
+```sql
+SELECT t.id, substr(t.title, 1, 160) AS title, t.deadlineMillis, c.colorHex
+FROM tasks AS t JOIN categories AS c ON c.id = t.categoryId
+WHERE t.isDone = 0
+ORDER BY t.deadlineMillis IS NULL, t.deadlineMillis,
+         CASE t.priority WHEN 'HIGH' THEN 0 WHEN 'MEDIUM' THEN 1 ELSE 2 END, t.id
+LIMIT :limit OFFSET :offset
+```
+
+### Today
 
 [TaskDao.kt](app/src/main/java/com/jhouanese/cue/data/local/TaskDao.kt) adds two suspend queries. [TaskRepository.todayTasks](app/src/main/java/com/jhouanese/cue/data/repository/TaskRepository.kt) runs them in one read transaction. The counts cover all matching tasks even when only seven titles are fetched. Titles passed to the launcher are capped at 160 characters. The saved titles stay intact.
 
@@ -131,9 +160,9 @@ LaunchedEffect(notificationTaskId, widgetAction) {
 
 ## Refresh points
 
-[CueApplication.kt](app/src/main/java/com/jhouanese/cue/CueApplication.kt) passes `onTasksChanged = { WidgetUpdater.requestRefresh(this) }` to [TaskRepository](app/src/main/java/com/jhouanese/cue/data/repository/TaskRepository.kt). The helper skips work when no Today widgets are installed. Otherwise it sends an explicit broadcast to Cue’s private receiver so task saves can return without waiting for Glance. The receiver runs `WidgetUpdater.refresh`, which signals any running sessions and calls `TodayWidget().updateAll(context)` for every installed instance.
+[CueApplication.kt](app/src/main/java/com/jhouanese/cue/CueApplication.kt) passes `onTasksChanged = { WidgetUpdater.requestRefresh(this) }` to [TaskRepository](app/src/main/java/com/jhouanese/cue/data/repository/TaskRepository.kt). The helper skips work when neither widget is installed. Otherwise it sends an explicit broadcast to Cue’s private receiver so task saves can return without waiting for Glance. The receiver runs `WidgetUpdater.refresh`, which signals any running sessions and calls `updateAll(context)` for each installed widget type.
 
-[app/proguard-rules.pro](app/proguard-rules.pro) keeps the TodayWidget class name stable so Glance can find widgets already on the home screen across APK updates. It also preserves the no-argument constructor WorkManager needs to create `OverwritingInputMerger` before a widget session can start.
+[app/proguard-rules.pro](app/proguard-rules.pro) keeps the TodayWidget and AllTasksWidget class names stable so Glance can find widgets already on the home screen across APK updates. It also preserves the no-argument constructor WorkManager needs to create `OverwritingInputMerger` before a widget session can start.
 
 | Repository function | Position of the call to `onTasksChanged()` |
 | --- | --- |
@@ -144,7 +173,7 @@ LaunchedEffect(notificationTaskId, widgetAction) {
 | `deleteTaskWithUndo`, `restoreTask` | After deletion and cancellation, or after restoring the snapshot and its alarms |
 | `saveCategory`, `deleteCategory` | After a successful category write, move or removal that can affect dots or rows |
 
-[AndroidManifest.xml](app/src/main/AndroidManifest.xml) declares the non-exported Today provider with `APPWIDGET_UPDATE` and `android.appwidget.provider` metadata. The separate clock receiver listens for boot, app replacement, date, clock, time zone, locale and exact-alarm access changes. The name, description, empty state and count labels live in [strings.xml](app/src/main/res/values/strings.xml).
+[AndroidManifest.xml](app/src/main/AndroidManifest.xml) declares both non-exported providers with `APPWIDGET_UPDATE` and `android.appwidget.provider` metadata. The separate clock receiver listens for boot, app replacement, date, clock, time zone, locale and exact-alarm access changes. The name, description, empty state and count labels live in [strings.xml](app/src/main/res/values/strings.xml).
 
 One non-waking RTC alarm targets the next local midnight or the first deadline that will become overdue, whichever comes first, so the widget can roll over at the right time without periodic polling or waking a sleeping device. Each refresh recalculates the boundary. The alarm is cancelled when the last widget is removed.
 
@@ -152,9 +181,14 @@ Cue already declares `SCHEDULE_EXACT_ALARM` and `RECEIVE_BOOT_COMPLETED`. No add
 
 ## Preview in Android Studio
 
-Select the **debug** build variant, sync Gradle and open [TodayWidgetPreview.kt](app/src/debug/java/com/jhouanese/cue/widget/TodayWidgetPreview.kt). Select **Split** or **Design** and build or refresh the previews. The file uses [Glance’s Preview annotation](https://developer.android.com/reference/kotlin/androidx/glance/preview/Preview) at three sizes with sample data. The picker has its own XML preview on Android 12 and newer. Older launchers can display the app icon. Check taps and broadcasts with the actual launcher.
+Select the **debug** build variant, sync Gradle and open [AllTasksWidgetPreview.kt](app/src/debug/java/com/jhouanese/cue/widget/AllTasksWidgetPreview.kt) or [TodayWidgetPreview.kt](app/src/debug/java/com/jhouanese/cue/widget/TodayWidgetPreview.kt). Select **Split** or **Design** and build or refresh the previews. The files use [Glance’s Preview annotation](https://developer.android.com/reference/kotlin/androidx/glance/preview/Preview) with sample data. The picker has its own XML preview on Android 12 and newer. Older launchers can display the app icon. Check taps and broadcasts with the actual launcher.
 
 ## Test checklist
+
+- Place both widgets. Create tasks for tomorrow, next week and one with no deadline. Only All tasks should show those three. Complete the undated task and check it leaves the open list.
+- With 25 open tasks, scroll through the first 24 and tap the next arrow. Complete the last task and verify the first page returns. Add one more task and check the widget stays on page one. Remove one widget and check the other still updates.
+
+### Today and shared actions
 
 1. Add Today, resize to about 2×2, 4×2 and 4×4 and try a large system font. Check that the time, category dot and circle remain visible. With eight matching tasks, Large should show seven rows and **+1 more**.
 2. Save a task due today in Cue. Press Android Home and check the widget without reopening Cue. Edit its deadline, delete it and undo. With an empty list, check **Nothing due today 🎉** and **+**.

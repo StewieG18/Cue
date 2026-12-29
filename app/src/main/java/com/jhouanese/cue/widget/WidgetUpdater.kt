@@ -29,10 +29,11 @@ internal object WidgetUpdater {
     val themeChanges = themeRevision.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private fun installed(context: Context): Boolean {
-        val provider = ComponentName(context, TodayWidgetReceiver::class.java)
-        return AppWidgetManager.getInstance(context).getAppWidgetIds(provider).isNotEmpty()
-    }
+    private fun installed(context: Context, receiver: Class<*>): Boolean =
+        AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, receiver)).isNotEmpty()
+
+    private fun installed(context: Context) =
+        installed(context, TodayWidgetReceiver::class.java) || installed(context, AllTasksWidgetReceiver::class.java)
 
     // Task writes can finish as soon as Android accepts the event. The receiver keeps
     // the process alive for Glance even when the write came from a notification.
@@ -44,7 +45,7 @@ internal object WidgetUpdater {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: RuntimeException) {
-            Log.w("CueWidget", "Could not request a Today refresh", error)
+            Log.w("CueWidget", "Could not request a widget refresh", error)
         }
     }
 
@@ -55,15 +56,28 @@ internal object WidgetUpdater {
 
     suspend fun refresh(context: Context, themeOnly: Boolean = false) = withContext(Dispatchers.IO) {
         try {
-            if (!installed(context)) return@withContext
+            val today = installed(context, TodayWidgetReceiver::class.java)
+            val allTasks = installed(context, AllTasksWidgetReceiver::class.java)
+            if (!today && !allTasks) return@withContext
             // An active Glance session does not re-enter provideGlance on updateAll.
             if (themeOnly) themeRevision.update { it + 1 } else revision.update { it + 1 }
-            TodayWidget().updateAll(context)
+            if (today) updateSafely { TodayWidget().updateAll(context) }
+            if (allTasks) updateSafely { AllTasksWidget().updateAll(context) }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
             // A launcher failure must never turn a committed task write into a failed save.
-            Log.w("CueWidget", "Could not refresh Today", error)
+            Log.w("CueWidget", "Could not check installed widgets", error)
+        }
+    }
+
+    private suspend fun updateSafely(update: suspend () -> Unit) {
+        try {
+            update()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Log.w("CueWidget", "Could not update widget", error)
         }
     }
 
@@ -90,11 +104,13 @@ internal object WidgetUpdater {
             }
             alarms.set(AlarmManager.RTC, atMillis, operation)
         } catch (error: RuntimeException) {
-            Log.w("CueWidget", "Could not schedule the next Today refresh", error)
+            Log.w("CueWidget", "Could not schedule the next widget refresh", error)
         }
     }
 
-    fun cancel(context: Context) {
-        context.getSystemService(AlarmManager::class.java).cancel(tick(context))
+    fun cancelIfUnused(context: Context) {
+        if (!installed(context)) {
+            context.getSystemService(AlarmManager::class.java).cancel(tick(context))
+        }
     }
 }

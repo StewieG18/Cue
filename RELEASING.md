@@ -30,7 +30,7 @@ The signer digest should match the fingerprint above after removing the colons a
 ## Prepare an update
 
 1. Keep the Android application ID `com.jhouanese.cue` and the existing public signing key. Android uses the signing certificate to [verify updates](https://developer.android.com/studio/publish/app-signing). Store a recoverable backup of the keystore and its password separately outside GitHub. Losing the signing key can prevent future updates.
-2. Increase `versionCode` in [app/build.gradle.kts](app/build.gradle.kts) and choose the next `versionName`. Update the README. Cue 1.1.0 has version code 3.
+2. Increase `versionCode` in [app/build.gradle.kts](app/build.gradle.kts) and choose the next `versionName`. Update the README. Cue 1.2.0 has version code 4.
 3. Run the unit tests, release lint and optimized build from the project root.
 
    ```powershell
@@ -45,7 +45,7 @@ The signer digest should match the fingerprint above after removing the colons a
    "$hash  Cue.apk" | Set-Content -LiteralPath .\Cue.apk.sha256 -Encoding ascii
    ```
 
-6. Test a clean install, then test an upgrade from the previous public release on a separate device or emulator. Confirm tasks survive, reminder actions work, the Today widget loads, and switching themes updates it. Use the [image checklist](README.md#check-a-reference-image-on-a-device), [widget checklist](TODAY-WIDGET.md#test-checklist) and [performance checklist](PERFORMANCE.md#checks-after-installing).
+6. Test a clean install, then test an upgrade from the previous public release on a separate device or emulator. Confirm tasks survive, reminder actions work, both widgets load, and switching themes updates them. Use the [image checklist](README.md#check-a-reference-image-on-a-device), [widget checklist](TODAY-WIDGET.md#test-checklist) and [performance checklist](PERFORMANCE.md#checks-after-installing).
 7. Push the tested source commit. Create a GitHub release for that commit, tag it with the version, and attach **Cue.apk** and **Cue.apk.sha256**. Keep those asset names stable for the [latest download link](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases).
 8. Download the published APK from a signed-out browser and verify its checksum against the local signed file.
 

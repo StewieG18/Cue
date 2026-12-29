@@ -2,6 +2,7 @@ package com.jhouanese.cue.data.repository
 
 import androidx.room.withTransaction
 import com.jhouanese.cue.data.images.TaskImageStore
+import com.jhouanese.cue.data.local.AllTasksPage
 import com.jhouanese.cue.data.local.AppDatabase
 import com.jhouanese.cue.data.local.Category
 import com.jhouanese.cue.data.local.Reminder
@@ -114,6 +115,16 @@ class TaskRepository(
         val remaining = (TodayTasks.MAX_ROWS - overdue.size).coerceAtLeast(1)
         val upcoming = taskDao.openDueBetween(window.now, window.end, remaining)
         TodayTasks(window, counts, overdue, upcoming)
+    }
+
+    suspend fun allTasksPage(
+        requestedPage: Int,
+        window: TodayWindow = TodayWindow(System.currentTimeMillis(), ZoneId.systemDefault()),
+    ): AllTasksPage = database.withTransaction {
+        val summary = taskDao.openWidgetSummary(window.now)
+        val page = requestedPage.coerceIn(0, summary.lastPage)
+        val rows = taskDao.openWidgetTasks(AllTasksPage.PAGE_SIZE, page * AllTasksPage.PAGE_SIZE)
+        AllTasksPage(window, summary, page, rows)
     }
 
     fun observeTask(taskId: Long): Flow<TaskWithCategory?> = taskDao.observeById(taskId)

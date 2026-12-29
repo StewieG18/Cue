@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher supplies no activity window background for the preview. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:ignore="Overdraw"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="14dp"
+    android:background="?android:attr/colorBackground">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="@string/all_tasks_widget_name" android:textSize="18sp" android:textStyle="bold"
+            android:textColor="?android:attr/textColorPrimary" />
+        <TextView
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/today_widget_plus" android:textSize="24sp"
+            android:textColor="?android:attr/colorAccent" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" android:text="@string/today_widget_example"
+            android:textColor="?android:attr/textColorPrimary" />
+        <TextView
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/today_widget_example_time" android:textColor="?android:attr/textColorSecondary" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" android:text="@string/all_tasks_widget_example"
+            android:textColor="?android:attr/textColorPrimary" />
+        <TextView
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/home_tomorrow" android:textColor="?android:attr/textColorSecondary" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" android:text="@string/all_tasks_widget_undated_example"
+            android:textColor="?android:attr/textColorPrimary" />
+        <TextView
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/home_no_deadline" android:textColor="?android:attr/textColorSecondary" />
+    </LinearLayout>
+</LinearLayout>

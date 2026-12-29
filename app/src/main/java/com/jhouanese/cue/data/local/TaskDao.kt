@@ -44,6 +44,27 @@ interface TaskDao {
     )
     suspend fun openDueBetween(start: Long, end: Long, limit: Int): List<TodayTask>
 
+    @Query(
+        """
+        SELECT COUNT(*) AS total,
+               MIN(CASE WHEN deadlineMillis >= :now THEN deadlineMillis END) AS nextDeadline
+        FROM tasks WHERE isDone = 0
+        """,
+    )
+    suspend fun openWidgetSummary(now: Long): OpenWidgetSummary
+
+    @Query(
+        """
+        SELECT t.id, substr(t.title, 1, 160) AS title, t.deadlineMillis, c.colorHex
+        FROM tasks AS t JOIN categories AS c ON c.id = t.categoryId
+        WHERE t.isDone = 0
+        ORDER BY t.deadlineMillis IS NULL, t.deadlineMillis,
+                 CASE t.priority WHEN 'HIGH' THEN 0 WHEN 'MEDIUM' THEN 1 ELSE 2 END, t.id
+        LIMIT :limit OFFSET :offset
+        """,
+    )
+    suspend fun openWidgetTasks(limit: Int, offset: Int): List<OpenWidgetTask>
+
     @Transaction
     @Query("$LIST_ITEMS WHERE isDone = 0 $TASK_ORDER")
     fun observeOpenItems(): Flow<List<TaskListItem>>

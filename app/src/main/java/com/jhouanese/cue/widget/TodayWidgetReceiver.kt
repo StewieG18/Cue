@@ -13,7 +13,16 @@ class TodayWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget = TodayWidget()
 
     override fun onDisabled(context: Context) {
-        WidgetUpdater.cancel(context)
+        WidgetUpdater.cancelIfUnused(context)
+        super.onDisabled(context)
+    }
+}
+
+class AllTasksWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget = AllTasksWidget()
+
+    override fun onDisabled(context: Context) {
+        WidgetUpdater.cancelIfUnused(context)
         super.onDisabled(context)
     }
 }

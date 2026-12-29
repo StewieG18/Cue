@@ -27,7 +27,12 @@ Attach a [reference image](#attach-a-reference-image) to keep a whiteboard photo
 
 Cue runs on Android 8.0 and newer. Tasks and settings stay on the device. You can use the app without an account or internet connection.
 
-Long-press the Android home screen and choose **Widgets → Cue → Today** to see deadlines, complete tasks or open Add Task. The widget follows Cue’s Light, Dark or System setting. The [Today widget guide](TODAY-WIDGET.md) covers resizing, setup and testing.
+Long-press the Android home screen and choose **Widgets → Cue**. You can add either widget or keep both.
+
+- **Today** shows overdue tasks and deadlines for the current day.
+- **All tasks** lists every open task, including future tasks and tasks without deadlines. Scroll inside the widget. For more than 24 tasks, use the arrows at the bottom to switch pages.
+
+Tap a circle to complete a task, a title to see its details, or **+** to add one. Both widgets follow Cue’s Light, Dark or System setting. See the [widget guide](TODAY-WIDGET.md) for setup and testing.
 
 | Home | Task details | Calendar |
 | :---: | :---: | :---: |
@@ -37,7 +42,7 @@ Long-press the Android home screen and choose **Widgets → Cue → Today** to s
 
 ### Install on a phone
 
-1. Open the [latest GitHub release](https://github.com/StewieG18/Cue/releases/latest) on Android 8.0 or newer and download **Cue.apk** under **Assets**. The APK includes the app and its widget.
+1. Open the [latest GitHub release](https://github.com/StewieG18/Cue/releases/latest) on Android 8.0 or newer and download **Cue.apk** under **Assets**. The APK includes both widgets.
 2. Open the file. If Android asks, allow that browser or file manager to install apps from this source, then tap **Install**. You can turn the permission off again afterward.
 3. Open Cue, tap **+** to create a task and visit **Reminders** to configure alerts.
 
@@ -54,7 +59,7 @@ For updates between public releases, install the newer signed APK over the curre
 | Android SDK | Platform 37.2 and Build Tools 36.0.0 |
 | Run target | Android phone or emulator with API 26 or higher |
 | Build system | Gradle 9.6.0 via the included wrapper |
-| Application | `com.jhouanese.cue` · version `1.1.0` · target SDK 37 |
+| Application | `com.jhouanese.cue` · version `1.2.0` · target SDK 37 |
 
 The Gradle daemon uses JDK 25. The app's [Java compilation settings](app/build.gradle.kts) target Java 17.
 
@@ -162,7 +167,7 @@ Cue uses Kotlin, Jetpack Compose, Material 3, and Navigation Compose in a single
 | [Room data layer](app/src/main/java/com/jhouanese/cue/data/local) | Define entities, queries, default categories, and migrations. KSP generates Room implementations. |
 | [Preferences](app/src/main/java/com/jhouanese/cue/data/preferences/CueSettings.kt) | Persist theme and default reminder choices using SharedPreferences. |
 | [Notifications](app/src/main/java/com/jhouanese/cue/notifications) | Schedule alarms, deliver notifications, and handle actions and reboot recovery. |
-| [Today widget](app/src/main/java/com/jhouanese/cue/widget) | Use Jetpack Glance to display upcoming and overdue tasks, handle taps and refresh when tasks or themes change. |
+| [Home screen widgets](app/src/main/java/com/jhouanese/cue/widget) | Use Jetpack Glance for Today and All tasks. Both respond to task edits, theme changes and local time changes. |
 
 Dependency versions live in [gradle/libs.versions.toml](gradle/libs.versions.toml). The debug build includes a [database check screen](app/src/debug/java/com/jhouanese/cue/DatabaseCheckActivity.kt) for adding examples and exercising reminder delivery. Release builds omit this menu entry.
 
@@ -181,6 +186,7 @@ Run `:app:testDebugUnitTest` for the JVM suite and `:app:lintDebug` for Android 
 - [QuickPickTest](app/src/test/java/com/jhouanese/cue/domain/util/QuickPickTest.kt) covers category defaults, cutoffs, weekdays, midnight, time zones, and daylight saving transitions.
 - [TaskListTest](app/src/test/java/com/jhouanese/cue/ui/screens/TaskListTest.kt) covers equal deadlines, undated tasks, section boundaries, a large sorted list, form clock updates, and title matching.
 - [TodayTasksTest](app/src/test/java/com/jhouanese/cue/widget/TodayTasksTest.kt) checks local midnights, daylight saving transitions, empty days and the next task when overdue rows fill the widget.
+- [AllTasksPageTest](app/src/test/java/com/jhouanese/cue/widget/AllTasksPageTest.kt) checks open-task groups, page boundaries and refreshes when the next deadline is on another page.
 - [ImageViewportTest](app/src/test/java/com/jhouanese/cue/ui/components/ImageViewportTest.kt) checks zoom limits, focal points, panning and reset.
 
 ### Check a reference image on a device
